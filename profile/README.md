@@ -1,43 +1,39 @@
-# Lahga (`lahga-AI`)
+# Lahga
 
-**An offline-first, science-grounded language learning platform** combining rapid vocabulary & grammar capture, FSRS spaced repetition, multilingual text retrieval, contextual practice, and speech pronunciation feedback.
-
----
-
-## Core Capabilities
-
-- **Isolated Language Spaces** — Separate workspaces per target language with customizable CEFR level, daily review limits, and time budgets.
-- **Fast Capture & Searchable Library** — Save words, expressions, and grammar patterns in seconds with duplicate detection, examples, and collections.
-- **FSRS Daily Review & Backlog Recovery** — Evidence-based spaced repetition scheduling with offline review queues and catch-up planning.
-- **Offline-First & Multilingual by Design** — Full LTR and RTL support, local-first caching with idempotent sync, and `04:00` local day-boundary awareness.
-- **Practice & Speech Intelligence** — Guided writing, reading, listening, dialogue, and pronunciation feedback backed by deterministic contracts.
+Lahga is a personal language learning workspace built around a unified **Capture, Review, and Practice** learning loop. It enables learners to collect and organize vocabulary and grammar in one place, build long-term retention through adaptive spaced repetition, and transition from recognition to active use in context.
 
 ---
 
-## Architecture & Tech Stack
+## The Learning Loop
 
-| Layer | Technology |
+- **Capture** — Save words, expressions, and grammar patterns into dedicated, isolated Language Spaces organized by collections, lessons, and contextual examples with multilingual search and duplicate awareness.
+- **Review** — Strengthen long-term memory with modern spaced repetition scheduling, varied recall exercises, offline-ready daily sessions, and structured backlog recovery designed to prevent learner burnout.
+- **Practice** — Bridge passive recall and active fluency through contextual practice across writing, reading, listening, and speaking, supported by transparent mastery and progress insights.
+
+---
+
+## Core Principles
+
+- **Unified Learning Loop** — Every stage connects directly to the learner's own material rather than isolated, disconnected drills.
+- **Sustainable Habits** — Configurable daily study budgets, local day-boundary awareness, and humane backlog catch-up plans support long-term consistency.
+- **Multilingual & Inclusive Design** — Built from the ground up for diverse scripts, right-to-left and left-to-right interfaces, and accessible study workflows.
+- **Offline Continuity & Data Stewardship** — Reliable offline review continuity paired with strict per-user, per-space data isolation and learner privacy.
+
+---
+
+## Platform Architecture
+
+| Component | Role |
 | :--- | :--- |
-| **Mobile Client** | Flutter, Dart 3, Cubit (`flutter_bloc`), GetIt, Dio, Hive, `flutter_secure_storage` |
-| **Backend API** | Node.js 24 LTS, Express 5, Prisma 7, PostgreSQL 17, Zod, Pino, JWT + 6-digit OTP |
-| **AI & Algorithm Engine** | Python 3.12 (FastAPI), C++20 (`nanobind` kernels), ONNX Runtime |
-| **Infrastructure & CI** | Docker Compose, PostgreSQL 17, Redis, Prometheus, k6, GitHub Actions (pinned SHAs) |
+| **Mobile Client** | Cross-platform learner interface with offline-first caching, local review queues, and synchronized study sessions |
+| **Core Backend Platform** | Modular API managing identity, language spaces, library organization, spaced repetition scheduling, and progress tracking |
+| **Language & AI Engine** | Dedicated processing layer for text normalization, retrieval, adaptive scheduling, contextual practice, and speech assessment |
+| **Shared Infrastructure & Contracts** | Standardized schemas, deterministic test vectors, container orchestration, observability, and automated quality gates |
 
 ---
 
-## Repositories
+## Governance & Security
 
-| Repository | Visibility | Purpose |
-| :--- | :--- | :--- |
-| `lahga-AI/mobile` | Private | Flutter mobile application (iOS & Android) |
-| `lahga-AI/backend` | Private | Node.js + Express + Prisma modular monolith API |
-| `lahga-AI/infrastructure` | Private | Docker Compose topology, Postgres init, monitoring, deployment & rollback scripts |
-| `lahga-AI/documentation` | Private | Architecture docs, ADRs, API/data contracts, security model, and runbooks |
-| `lahga-AI/.github` | Public | Organization profile, community health defaults, and reusable CI/CD workflows |
-
----
-
-## Engineering Standards & Security
-
-- See [CONTRIBUTING.md](../CONTRIBUTING.md) for branching, pull request, and verification guidelines.
-- See [SECURITY.md](../SECURITY.md) for responsible vulnerability reporting.
+- Contribution guidelines and pull request standards are documented in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Vulnerability reporting and security practices are outlined in [SECURITY.md](../SECURITY.md).
+- Operational and support channels are described in [SUPPORT.md](../SUPPORT.md).
