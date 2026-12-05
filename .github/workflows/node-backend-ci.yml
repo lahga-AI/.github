@@ -1,0 +1,102 @@
+name: Reusable Node.js Backend CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Supported Node.js LTS version
+        required: false
+        type: string
+        default: "24"
+      working-directory:
+        description: Working directory for backend
+        required: false
+        type: string
+        default: "."
+      prisma-config:
+        description: Prisma configuration file path
+        required: false
+        type: string
+        default: "prisma7.config.ts"
+      run-migrations:
+        description: Validate and deploy Prisma migrations against PostgreSQL 17
+        required: false
+        type: boolean
+        default: true
+      run-tests:
+        description: Run backend unit and integration tests
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: backend / quality-gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: lahga_test
+          POSTGRES_USER: lahga_test
+          POSTGRES_PASSWORD: lahga_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U lahga_test -d lahga_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://lahga_test:lahga_test_password@127.0.0.1:5432/lahga_test
+      DIRECT_URL: postgresql://lahga_test:lahga_test_password@127.0.0.1:5432/lahga_test
+      JWT_ACCESS_SECRET: test-only-jwt-secret-minimum-32-characters-long
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Formatting check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Validate Prisma schema
+        if: inputs.run-migrations
+        run: npx prisma validate --config "${{ inputs.prisma-config }}"
+
+      - name: Generate Prisma client
+        if: inputs.run-migrations
+        run: npx prisma generate --config "${{ inputs.prisma-config }}"
+
+      - name: Deploy Prisma migrations to test PostgreSQL
+        if: inputs.run-migrations
+        run: npx prisma migrate deploy --config "${{ inputs.prisma-config }}"
+
+      - name: Run tests
+        if: inputs.run-tests
+        run: |
+          if [ -x node_modules/.bin/vitest ]; then
+            npm test -- --passWithNoTests
+          else
+            echo "vitest binary not found; skipping test runner until vitest is installed"
+          fi

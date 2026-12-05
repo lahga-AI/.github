@@ -1,0 +1,33 @@
+name: Reusable Infrastructure CI
+
+on:
+  workflow_call:
+    inputs:
+      env-file:
+        description: Environment template file for Compose validation
+        required: false
+        type: string
+        default: "environments/.env.example"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: infrastructure / quality-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Validate Compose overlays
+        env:
+          AI_ENGINE_IMAGE: ghcr.io/lahga-ai/ai-engine@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          BACKEND_IMAGE: ghcr.io/lahga-ai/backend@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        run: |
+          for overlay in compose/compose.development.yaml compose/compose.ci.yaml compose/compose.staging.yaml compose/compose.production.yaml; do
+            docker compose --env-file "${{ inputs.env-file }}" -f compose/compose.yaml -f "$overlay" config --quiet
+          done
+
+      - name: Validate shell scripts
+        run: bash -n scripts/*.sh

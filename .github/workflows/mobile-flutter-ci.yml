@@ -1,0 +1,53 @@
+name: Reusable Mobile Flutter CI
+
+on:
+  workflow_call:
+    inputs:
+      flutter-version:
+        description: Flutter SDK version
+        required: false
+        type: string
+        default: "3.29.0"
+      channel:
+        description: Flutter SDK channel
+        required: false
+        type: string
+        default: "stable"
+      working-directory:
+        description: Working directory for Flutter project
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: mobile / quality-gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba
+        with:
+          flutter-version: ${{ inputs.flutter-version }}
+          channel: ${{ inputs.channel }}
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Run Flutter analyzer
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter tests
+        run: flutter test
