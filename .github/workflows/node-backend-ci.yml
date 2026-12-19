@@ -58,6 +58,12 @@ jobs:
       DATABASE_URL: postgresql://lahga_test:lahga_test_password@127.0.0.1:5432/lahga_test
       DIRECT_URL: postgresql://lahga_test:lahga_test_password@127.0.0.1:5432/lahga_test
       JWT_ACCESS_SECRET: test-only-jwt-secret-minimum-32-characters-long
+      DB_PASSWORD: lahga_test_password
+      OTP_PEPPER: test-only-otp-pepper-minimum-32-characters-long
+      SESSION_SECRET: test-only-session-secret-minimum-32-characters-long
+      GOOGLE_CLIENT_IDS: test-only-google-client-id
+      GOOGLE_CLIENT_SECRET: test-only-google-client-secret
+      PUBLIC_API_URL: http://localhost:3000
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
